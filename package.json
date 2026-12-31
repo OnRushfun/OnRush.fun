@@ -1,0 +1,26 @@
+{
+  "name": "onrush-xlayer-upgrade",
+  "version": "2.0.0-beta.1",
+  "description": "ONRUSH X Layer 本机升级",
+  "scripts": {
+    "start": "node server.js"
+  },
+  "license": "MIT",
+  "type": "module",
+  "dependencies": {
+    "@noble/hashes": "2.4.0",
+    "@noble/post-quantum": "0.7.1",
+    "viem": "2.58.18",
+    "xlayer-pqc": "file:vendor/xlayer-pqc",
+    "ox": "0.16.9"
+  },
+  "private": true,
+  "engines": {
+    "node": ">=24.8.0"
+  },
+  "overrides": {
+    "viem": {
+      "ws": "8.23.4"
+    }
+  }
+}
