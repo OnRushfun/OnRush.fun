@@ -1,0 +1,38 @@
+name: OnRush Windows x64 build
+on:
+  workflow_dispatch:
+  push:
+    branches: [main]
+    paths:
+      - windows/**
+      - .github/workflows/onrush-windows.yml
+permissions:
+  contents: read
+jobs:
+  portable:
+    runs-on: windows-2025
+    timeout-minutes: 12
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+      - name: Install locked packages without lifecycle scripts
+        run: npm ci --ignore-scripts --no-audit --no-fund
+      - name: Build the launcher and verify backups, local API and offline signing
+        run: python windows/build.py
+      - name: Verify the bundled Node publisher signature
+        shell: pwsh
+        run: |
+          $signature = Get-AuthenticodeSignature -FilePath 'windows/out/OnRush-Windows-x64-v2.0.0-beta.1/runtime/node.exe'
+          if ($signature.Status -ne 'Valid') { throw 'The Node.js runtime publisher signature could not be verified.' }
+          Write-Output $signature.SignerCertificate.Subject
+      - name: Store only the tested release files
+        uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
+        with:
+          name: OnRush-Windows-x64
+          path: |
+            windows/out/OnRush-Windows-x64-v2.0.0-beta.1.zip
+            windows/out/SHA256SUMS-Windows.txt
+          if-no-files-found: error
+          compression-level: 0
+          retention-days: 3
