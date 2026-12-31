@@ -1,0 +1,135 @@
+<!doctype html>
+<html lang="zh-Hans" data-mode="dark">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<meta name="color-scheme" content="dark light">
+<title>抗量子钱包 · OnRush</title>
+<link href="/mark.svg" rel="icon">
+<link href="/ui.css" rel="stylesheet">
+<script src="/app.js" type="module"></script>
+</head>
+<body>
+<svg class="symbols" xmlns="http://www.w3.org/2000/svg" aria-hidden="true">
+ <symbol id="okx" viewBox="0 0 21 21"><path fill="currentColor" stroke="none" d="M0 0h7v7H0zm14 0h7v7h-7zM7 7h7v7H7zM0 14h7v7H0zm14 0h7v7h-7z"/></symbol>
+ <symbol id="arrow" viewBox="0 0 24 24"><path d="M4 12h16m-7-7 7 7-7 7"/></symbol>
+ <symbol id="plus" viewBox="0 0 24 24"><path d="M4 12h16m-8-8v16"/></symbol>
+ <symbol id="lock" viewBox="0 0 24 24"><rect x="5" y="10" width="14" height="11" rx="3"/><path d="M8 10V7a4 4 0 0 1 8 0v3m-4 5v1.5"/></symbol>
+ <symbol id="refreshIcon" viewBox="0 0 24 24"><path d="M20.5 6v5h-5M3.5 18v-5h5M20 10a8.5 8.5 0 0 0-16-1m0 5a8.5 8.5 0 0 0 16 1"/></symbol>
+</svg>
+<header><nav>
+  <div class="brand"><img src="/mark.svg" alt="">OnRush</div>
+  <div class="network"><svg><use href="#okx"/></svg>X Layer 主网</div>
+  <button class="round" id="language" lang="en" aria-label="Switch to English" title="Switch to English">EN</button>
+  <button class="round" id="theme" aria-label="切换至浅色模式" title="切换至浅色模式">
+    <svg class="sun" viewBox="0 0 24 24"><circle cx="12" cy="12" r="4"/><path d="M12 2v2m0 16v2M2 12h2m16 0h2M5 5l1.5 1.5m11 11L19 19M5 19l1.5-1.5m11-11L19 5"/></svg>
+    <svg class="moon" viewBox="0 0 24 24"><path d="M20 14.5A9 9 0 0 1 9.5 4 8.5 8.5 0 1 0 20 14.5Z"/></svg>
+  </button>
+  <button id="help" class="round" aria-label="使用说明" title="使用说明"><svg viewBox="0 0 24 24"><path d="M8 9a4 4 0 1 1 6.25 3.3C13 13.1 12 13.7 12 15m0 4h.01" stroke-width="2.1"/></svg></button>
+</nav></header>
+<main>
+  <section class="panel" aria-labelledby="upgradeTitle">
+    <canvas id="shield" width="1320" height="864" aria-hidden="true"></canvas>
+    <div class="hero">
+      <div class="status"><span id="badge" role="status">未连接</span><button id="disconnect" class="link" hidden>断开连接</button></div>
+      <h1 id="upgradeTitle">抗量子钱包升级</h1>
+      <p id="upgradeDesc" class="lead">保留原来的 X Layer 地址，启用抗量子签名。 <br>升级后，可用另一个钱包支付 Gas 并退出。</p>
+      <div id="identity" hidden>
+        <span id="walletRole">当前钱包</span><code id="address"></code>
+        <button id="copy" class="link">复制</button>
+        <button id="refresh" aria-label="重新检查" title="重新检查"><svg><use href="#refreshIcon"/></svg></button>
+      </div>
+      <div id="returnBox" hidden>
+        <div id="sourceLine"><span>原钱包</span><code id="returnAddress"></code></div>
+        <p id="returnText"></p>
+        <div class="actions">
+          <button class="primary" id="selectExit" hidden><svg><use href="#okx"/></svg>连接 Gas 钱包</button>
+          <button class="primary" id="doReturn" hidden></button>
+          <button class="primary" id="checkReturn" hidden>重新核对回执</button>
+          <button class="link" id="clearTarget" hidden>取消代付</button>
+          <a id="historyLink" class="link" target="_blank" rel="noopener noreferrer" hidden>查看交易 ↗</a>
+        </div>
+      </div>
+      <div id="notice" role="alert" hidden></div>
+      <div class="actions" id="mainActions">
+        <button class="primary" id="connect"><svg><use href="#okx"/></svg><span id="connectLabel">连接 OKX 钱包</span></button>
+        <a id="install" href="https://web3.okx.com/zh-hans/download" target="_blank" rel="noopener noreferrer" class="link" hidden>下载 OKX 插件 ↗</a>
+        <button class="primary" id="switch" hidden>切换到 X Layer 主网</button>
+        <div id="upgradeActions" hidden>
+          <button class="primary" id="prepare">升级钱包 <svg><use href="#arrow"/></svg></button>
+          <button class="link" id="manual">手动备份 / Keystore V3</button>
+        </div>
+        <a id="tx" class="link" rel="noopener noreferrer" target="_blank" hidden>查看升级交易 ↗</a>
+      </div>
+      <p class="secure"><svg><use href="#lock"/></svg>本机签名 · 网页不接收私钥</p>
+    </div>
+    <ol class="steps" aria-label="操作进度">
+      <li class="active" aria-current="step" id="step1"><i>1</i><span>连接钱包</span></li>
+      <li id="step2"><i>2</i><span>升级钱包</span></li>
+      <li id="step3"><i>3</i><span>连接 Gas 钱包</span></li>
+      <li id="step4"><i>4</i><span>退出<b>抗量子</b>模式</span></li>
+    </ol>
+  </section>
+  <details id="report" hidden>
+    <summary>链上状态 <span id="block"></span><svg><use href="#plus"/></svg></summary>
+    <dl id="fields"></dl>
+  </details>
+  <section class="faq">
+    <div class="row"><h2>常见问题</h2><button class="link" id="preview"><svg viewBox="0 0 24 24"><path d="M9 3h6M10 3v7l-6 9q-1 2 2 2h12q3 0 2-2l-6-9V3M8 14h8"/></svg>模拟演练</button></div>
+    <details><summary>升级之前需要准备什么？<svg><use href="#plus"/></svg></summary><p>请用安装了 OKX 插件的 Mac，准备两个仅有少量 OKB 的测试钱包。原钱包负责升级，另一个普通钱包在退出时付 Gas。全程不要向网页或他人提供私钥、助记词或口令。</p></details>
+    <details><summary>升级后还能用 OKX 钱包交易吗？<svg><use href="#plus"/></svg></summary><p>升级会关闭原地址在 X Layer 的旧签名。插件可以显示该地址，普通签名交易会受限。要恢复旧签名，请主动退出抗量子模式。退出后仍可能保留委托、登记和 PQSBT。</p></details>
+    <details><summary>为什么退出需要另一个钱包？<svg><use href="#plus"/></svg></summary><p>本工具用升级时生成的抗量子密钥授权退出，再由另一个普通钱包提交交易并支付 Gas。代付钱包只在 OKX 插件里确认，无需导出私钥。退出会恢复原私钥权限，旧私钥可能泄露时请勿退出。</p></details>
+  </section>
+</main>
+<footer><img src="/logo.svg" alt="ONRUSH"><span>独立本机工具 · 非 OKX 官方升级</span></footer>
+<dialog id="lab" aria-labelledby="labTitle">
+  <div class="row"><h2 id="labTitle">模拟升级与退出</h2><button class="close" aria-label="关闭">×</button></div>
+  <p>使用临时地址进行只读模拟，不连接钱包，不消耗 OKB。</p>
+  <div id="labResult" role="status" hidden></div>
+  <table id="difference" hidden><thead><tr><th>核对项</th><th>升级后</th><th>退出后</th></tr></thead><tbody id="compare"></tbody></table>
+  <button class="primary" id="simulate">开始模拟</button>
+</dialog>
+<dialog id="payerModal" aria-labelledby="payerTitle">
+  <div class="row"><h2 id="payerTitle">连接 Gas 钱包</h2><button class="close" aria-label="关闭">×</button></div>
+  <p id="payerHint" role="status">请在 OKX 插件中切换到另一个有 OKB 的普通账户。切换后本页会自动更新。</p>
+  <dl><dt>原钱包</dt><dd id="payerOriginal"></dd></dl>
+  <p>第二个账户只支付退出手续费。请勿输入它的私钥。</p>
+  <button class="primary" id="payerRetry">已切换，重新连接</button>
+</dialog>
+<dialog id="helpModal" aria-labelledby="helpTitle">
+  <div class="row"><h2 id="helpTitle">使用说明</h2><button class="close" aria-label="关闭">×</button></div>
+  <h3>升级</h3>
+  <p>连接原钱包，点击「升级钱包」。本机核对余额和合约后会打开独立的 Mac 签名窗口。输入原地址的 EVM 私钥，核对地址、权限和费用，再确认提交。只有在你主动发起升级时才应看到此窗口。</p>
+  <h3>备份</h3>
+  <p>加密文件自动保存在 ~/.onrush-upgrade/keys/，随机口令保存在本机钥匙串，两者缺一不可。原助记词无法恢复新密钥。需跨设备恢复时，升级前请选择手动备份。</p>
+  <h3>退出</h3>
+  <p>升级完成后可以继续保持保护。若要退出，在原标签页连接另一个 Gas 钱包。核实两个地址，解锁原钱包的抗量子备份，签署退出，再由代付钱包在 OKX 确认。签名约五分钟内有效，取消代付无法撤销已签授权。</p>
+  <h3>使用范围</h3><p>这是未独立审计的主网工具，仅建议用测试小号。交易失败时委托也可能保留。结果未确认时请先检查回执，勿重复发送。</p>
+</dialog>
+<dialog id="flow" aria-labelledby="flowTitle">
+  <div class="row"><h2 id="flowTitle">升级钱包</h2><button class="close" id="closeFlow" aria-label="关闭">×</button></div>
+  <p id="phase" role="status"></p>
+  <dl id="quote" hidden></dl>
+  <p class="warning" id="upgradeWarning">升级会停用原私钥在 X Layer 的签名权限。请保留加密文件和本机钥匙串。即使交易失败，委托也可能保留。</p>
+  <details id="contracts" hidden><summary>合约地址和调用<svg><use href="#plus"/></svg></summary><p>仅限账户初始化、公钥写入、登记、领取 PQSBT 和结果读取。合约来自原程序，未独立审计。</p><dl id="targets"></dl></details>
+  <div id="last" hidden>
+    <label><input type="checkbox" id="ack">我已离线备份新密钥和独立口令，核对了地址、合约和费用，了解本次操作将改变账户控制权。</label>
+    <button class="primary" id="approve" disabled>前往 Mac 确认主网交易</button>
+  </div>
+  <a id="resultLink" class="link" rel="noopener noreferrer" target="_blank" hidden>查看主网交易 ↗</a>
+  <button class="plain" id="cancelFlow">取消</button>
+</dialog>
+<dialog id="returnModal" aria-labelledby="returnTitle">
+  <div class="row"><h2 id="returnTitle"></h2><button class="close" id="returnClose" aria-label="关闭">×</button></div>
+  <p id="returnRisk" class="warning"></p>
+  <dl id="returnDetails" hidden></dl>
+  <p id="returnProgress" role="status"></p>
+  <div id="returnControls" hidden>
+    <label><input type="checkbox" id="returnAck"><span id="returnConsent"></span></label>
+    <button class="primary" id="returnSubmit" disabled></button>
+  </div>
+  <a id="returnLink" class="link" target="_blank" rel="noopener noreferrer" hidden>在区块浏览器查看 ↗</a>
+  <button class="plain" id="returnCancel">取消</button>
+</dialog>
+</body>
+</html>
