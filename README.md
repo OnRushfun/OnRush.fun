@@ -1,5 +1,8 @@
 # OnRush · X Layer 钱包自主升级
 
+> **开发者与生态接入文档（合约接口 / ABI / SDK / 行情 API / AI Skill）** 请访问 **[OnRushfun/onrush-docs](https://github.com/OnRushfun/onrush-docs)**。
+> For **Solidity interfaces, JSON ABIs, TypeScript SDK, integration guides, REST APIs, and AI Agent Skills**, see **[OnRushfun/onrush-docs](https://github.com/OnRushfun/onrush-docs)**.
+
 [**下载 Windows x64 版 / Download for Windows**](https://github.com/OnRushfun/OnRush.fun/releases/download/v2.0.0-beta.1-windows/OnRush-Windows-x64-v2.0.0-beta.1.zip)　·　[Windows 使用说明 / Guide](windows/README.md)　·　[SHA-256](https://github.com/OnRushfun/OnRush.fun/releases/download/v2.0.0-beta.1-windows/SHA256SUMS-Windows.txt)
 
 [**下载 macOS 测试版 / Download for Mac**](https://github.com/OnRushfun/OnRush.fun/releases/tag/v2.0.0-beta.1)　·　[中文指南](docs/guide.zh-CN.md)　·　[English guide](docs/guide.en.md)　·　[安全说明 / Security](SECURITY.md)
